@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>信用卡反欺诈风控分析 · Credit Card Fraud Detection</title>
+<meta name="description" content="基于公开脱敏交易数据的信用卡反欺诈建模与风控运营分析，强调防泄漏的数据治理与阈值成本权衡。">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">信用卡<span>反欺诈</span></div>
+    <nav class="nav">
+      <a href="../index.html">← 返回作品集</a>
+      <a href="report.html" target="_blank" rel="noopener">完整分析报告</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <span class="kicker">Fraud Detection · Risk Analytics</span>
+    <h1>信用卡反欺诈风控分析</h1>
+    <p class="lead">
+      面向数据分析 / 数据开发方向的风控项目：用一套<b>防泄漏</b>的流程完成
+      「数据理解 → 不平衡处理 → 建模 → 评估 → 阈值选择 → 风控运营建议」。
+      重点不在堆模型，而在<b>用数据支撑拦截与复核的运营决策</b>。
+    </p>
+    <div class="badges">
+      <span class="badge">Python · pandas</span>
+      <span class="badge">scikit-learn</span>
+      <span class="badge">XGBoost</span>
+      <span class="badge">imbalanced-learn</span>
+      <span class="badge">Jupyter Notebook</span>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">数据与问题</h2>
+    <div class="metrics">
+      <div class="metric"><b>284,807</b><span>交易笔数（31 字段）</span></div>
+      <div class="metric"><b>0.17%</b><span>欺诈占比（严重不平衡）</span></div>
+      <div class="metric"><b>85,443</b><span>测试集（保持真实分布）</span></div>
+      <div class="metric"><b>1,081</b><span>完全重复记录（0.38%）</span></div>
+    </div>
+    <p style="color:var(--muted);font-size:14px;margin-top:14px">
+      字段：<code>Time</code>（距首笔交易秒数）、<code>V1</code>–<code>V28</code>（经 PCA 变换并脱敏的主成分）、
+      <code>Amount</code>（交易金额）、<code>Class</code>（0 正常 / 1 欺诈）。数据无缺失值。
+    </p>
+  </section>
+
+  <section>
+    <h2 class="sec">核心结果</h2>
+    <table>
+      <thead>
+        <tr><th>模型</th><th class="num">ROC-AUC</th><th class="num">PR-AUC</th>
+            <th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>逻辑回归（下采样训练）</td><td class="num">0.9591</td><td class="num">0.6292</td>
+            <td class="num">0.0146</td><td class="num">0.8919</td><td class="num">0.0287</td></tr>
+        <tr><td><b>XGBoost（SMOTE 训练）</b></td><td class="num"><b>0.9702</b></td><td class="num"><b>0.7465</b></td>
+            <td class="num">0.0914</td><td class="num">0.8716</td><td class="num">0.1655</td></tr>
+      </tbody>
+    </table>
+    <p style="color:var(--muted);font-size:14px;margin-top:12px">
+      默认 0.5 阈值下 Precision 偏低，是因为测试集欺诈占比极低（0.17%）——这正是需要<b>按业务调阈值</b>的原因。
+    </p>
+  </section>
+
+  <section>
+    <h2 class="sec">阈值选择 = 业务成本权衡</h2>
+    <p style="color:#3b4c5e;font-size:14.5px;margin-top:0">以 XGBoost 为例，提高阈值可大幅提升 Precision（减少误拦正常交易），代价是漏判略增：</p>
+    <table>
+      <thead>
+        <tr><th>阈值</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th>
+            <th class="num">漏判 FN</th><th class="num">误判 FP</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0.50</td><td class="num">0.091</td><td class="num">0.872</td><td class="num">0.165</td>
+            <td class="num">19</td><td class="num">1,282</td></tr>
+        <tr><td>0.90</td><td class="num">0.567</td><td class="num">0.804</td><td class="num">0.665</td>
+            <td class="num">29</td><td class="num">91</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 class="sec">方法：防泄漏的数据治理</h2>
+    <div class="note">
+      本项目严格遵守防泄漏（data leakage）约束——这是风控建模里最容易出错、也最关键的治理点：
+      <ul>
+        <li>SMOTE / 下采样<b>只作用于训练集</b>，测试集保持原始真实分布；</li>
+        <li>标准化参数（均值 / 方差）用<b>训练集拟合</b>后再变换测试集；</li>
+        <li>分类阈值只基于训练 / 验证集选择，<b>不用测试集调阈值</b>。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">评估曲线</h2>
+    <figure class="imgbox">
+      <img src="assets/roc_pr_curves.png" alt="ROC 与 Precision-Recall 曲线对比">
+      <figcaption>ROC 曲线与 Precision-Recall 曲线（逻辑回归 vs XGBoost）</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 class="sec">结论与风控运营建议</h2>
+    <div class="note" style="border-left-color:var(--brand)">
+      <ul style="margin-top:0">
+        <li>数据严重不平衡，评估应看 <b>PR-AUC / Recall</b>，不能只看 Accuracy。</li>
+        <li>两种方案均可识别欺诈，<b>XGBoost 的 ROC-AUC 与 PR-AUC 整体更优</b>。</li>
+        <li><b>分层拦截</b>：高概率区间直接拦截，中间区间触发人工复核 / 二次验证。</li>
+        <li>以「Recall 保底 + Precision 优化」选阈值，量化漏判与误判成本后再定。</li>
+        <li>上线后持续监控 PR-AUC、Recall、拦截率与客诉率，防止分布漂移导致失效。</li>
+      </ul>
+    </div>
+    <p style="margin-top:18px">
+      <a class="btn" href="report.html" target="_blank" rel="noopener">查看完整分析报告（Notebook 导出）→</a>
+    </p>
+  </section>
+
+  <section>
+    <h2 class="sec">项目局限</h2>
+    <p style="color:#3b4c5e;font-size:14.5px">
+      特征已 PCA 脱敏，缺少用户 / 商户 / 设备等维度；仅离线评估，未做线上 A/B；
+      数据为公开脱敏数据集，结论仅代表该数据集场景。
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    信用卡反欺诈风控分析 · <a href="../index.html">返回作品集</a> · 数据为公开脱敏数据集
+  </div>
+</footer>
+
+</body>
+</html>
