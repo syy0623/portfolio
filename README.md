@@ -1,6 +1,6 @@
-# 数据分析作品集 · Data Analytics Portfolio
+# 个人项目主页
 
-一个**零后端**的静态作品集站点，把两个数据分析项目汇到一个可分享的链接下。
+一个**零后端**的静态站点，把两个项目汇到一个可分享的链接下。
 
 ## 站点结构
 
@@ -38,7 +38,7 @@ py -m http.server 8000
 ```powershell
 git init
 git add .
-git commit -m "feat: 数据分析作品集静态站点"
+git commit -m "feat: 个人项目主页静态站点"
 git branch -M main
 git remote add origin https://github.com/<你的用户名>/portfolio.git
 git push -u origin main
@@ -56,9 +56,20 @@ git push -u origin main
 - 把仓库连到这些平台，构建命令留空、输出目录设为根目录（`/`）即可；推送后自动部署，并自带免费域名。
 - 也可直接把本目录拖动到 Netlify 的 "Deploy manually" 上传。
 
+## 需要你自行填写的个人信息
+
+站点里所有占位内容都集中在 **`index.html`**，用 `<!-- 个人信息：... -->` 注释标出，共 3 处：
+
+| 位置 | 行号附近 | 现在的占位内容 | 改成 |
+|---|---|---|---|
+| 顶部大标题 | 第 27 行 | `你好，我是 你的名字` | 你的名字 / 昵称 |
+| 关于区「联系方式」 | 第 98–102 行 | `你的邮箱@example.com`、`github.com/你的用户名` | 你的邮箱与 GitHub 主页；不需要可整段删除 |
+| 浏览器标签标题 / 站点名 | 第 6、7、14 行 | `个人项目主页` | 想换站点名时改这里（三处保持一致） |
+
+> 子页 `credit-card-fraud/index.html` 顶部与页脚的「返回首页」链接无需修改。
+
 ## 自定义
 
-- **名字**：编辑 `index.html`，把 `你的名字` 换成实际姓名（文件内已有注释标记）。
 - **更新 IT 看板**：把源项目 `it-support-analytics/docs/index.html` 复制覆盖到 `it-support-analytics/index.html`。
 - **更新反欺诈报告**：在 notebook 所在目录执行
 
